@@ -55,39 +55,25 @@ VMUTILS_SHA256 = {
 VMUTILS_DIR = "/opt/vmutils"
 
 
-def _wait_for_apt_lock(timeout=300, interval=10):
-    """Wait for background processes to release apt and dpkg locks.
-
-    DPkg::Lock::Timeout only covers /var/lib/dpkg/lock*, but apt-get
-    update also needs /var/lib/apt/lists/lock which has no built-in
-    retry.  Poll with fuser until all lock files are free.
-    """
-    lock_files = [
-        "/var/lib/apt/lists/lock",
-        "/var/lib/dpkg/lock",
-        "/var/lib/dpkg/lock-frontend",
-    ]
-    fuser_targets = " ".join(lock_files)
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        result = run(f"fuser {fuser_targets} 2>/dev/null", shell=True, capture_output=True)
-        if result.returncode != 0:
-            return
-        holding = result.stdout.decode().strip()
-        print(f"Waiting for apt lock to be released (held by pid {holding})...")
-        time.sleep(interval)
-    raise RuntimeError(f"Timed out after {timeout}s waiting for apt locks")
-
-
 APT_GET = "LC_ALL=C apt-get -o DPkg::Lock::Timeout=300 -o Acquire::Retries=5"
 APT_MIRROR_ERROR = re.compile(
     r"^E: (?:Failed to fetch|Unable to fetch some archives|Some index files failed to download)",
     re.MULTILINE,
 )
+APT_LOCK_ERROR = re.compile(
+    r"^E: (?:Could not get lock|Unable to lock directory|Unable to acquire the dpkg frontend lock)",
+    re.MULTILINE,
+)
 
 
-def apt_get(cmd, attempts=5, backoff=30):
-    """Run apt-get, waiting for locks first and retrying on mirror errors.
+def apt_get(cmd, attempts=5, backoff=30, lock_timeout=600, lock_interval=10):
+    """Run apt-get, retrying on lock and mirror errors.
+
+    A background apt (apt-daily, unattended-upgrades, cloud agents) can hold
+    the apt locks. DPkg::Lock::Timeout only covers the dpkg locks, and
+    apt-get update fails at once on /var/lib/apt/lists/lock. On a lock error,
+    keep retrying for lock_timeout seconds from the first one, without
+    counting against the mirror-error attempts.
 
     Acquire::Retries covers 5xx and network errors within one run, but a
     mirror that is still syncing returns 404 for packages its index already
@@ -99,8 +85,9 @@ def apt_get(cmd, attempts=5, backoff=30):
     full_cmd = f"{APT_GET} {cmd}"
     if cmd.startswith("update"):
         full_cmd += " --error-on=any"
-    for attempt in range(1, attempts + 1):
-        _wait_for_apt_lock()
+    attempt = 1
+    lock_deadline = None
+    while True:
         proc = Popen(full_cmd, shell=True, stdout=PIPE, stderr=STDOUT, encoding="utf-8", errors="replace")
         output = []
         for line in proc.stdout:
@@ -110,14 +97,23 @@ def apt_get(cmd, attempts=5, backoff=30):
         returncode = proc.wait()
         if returncode == 0:
             return
-        if attempt == attempts or not APT_MIRROR_ERROR.search("".join(output)):
+        text = "".join(output)
+        if APT_LOCK_ERROR.search(text):
+            if lock_deadline is None:
+                lock_deadline = time.monotonic() + lock_timeout
+            if time.monotonic() < lock_deadline:
+                print(f"apt-get {cmd.split()[0]} could not get an apt lock, retrying in {lock_interval}s")
+                time.sleep(lock_interval)
+                continue
+        if attempt == attempts or not APT_MIRROR_ERROR.search(text):
             raise CalledProcessError(returncode, full_cmd)
         delay = backoff * 2 ** (attempt - 1)
         print(f"apt-get {cmd.split()[0]} hit a mirror error (attempt {attempt}/{attempts}), retrying in {delay}s")
         time.sleep(delay)
         if not cmd.startswith("update"):
-            _wait_for_apt_lock()
             run(f"{APT_GET} update -y", shell=True, check=False)
+        attempt += 1
+        lock_deadline = None
 
 
 def arch():
@@ -344,6 +340,12 @@ if __name__ == "__main__":
         print("Error: need to specify --localdeb or --repo/--repo-for-install")
         sys.exit(1)
 
+    run("systemctl stop apt-daily.timer apt-daily-upgrade.timer", shell=True, check=False)
+    run(
+        "timeout 600 systemd-run --property='After=apt-daily.service apt-daily-upgrade.service' --wait /bin/true",
+        shell=True,
+        check=False,
+    )
     apt_get("update -y")
     apt_get("install -y gnupg2")
     # apt on Ubuntu 26.04 rejects the keybox-format keyring that gpg ≥ 2.1 produces by default.
