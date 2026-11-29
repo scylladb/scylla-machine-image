@@ -16,7 +16,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from subprocess import run
+from subprocess import PIPE, STDOUT, CalledProcessError, Popen, run
 from textwrap import dedent
 
 import yaml
@@ -55,34 +55,40 @@ VMUTILS_SHA256 = {
 VMUTILS_DIR = "/opt/vmutils"
 
 
-def _wait_for_apt_lock(timeout=300, interval=10):
-    """Wait for background processes to release apt and dpkg locks.
+APT_LOCK_ERROR = re.compile(
+    r"^E: (?:Could not get lock|Unable to lock directory|Unable to acquire the dpkg frontend lock)",
+    re.MULTILINE,
+)
 
-    DPkg::Lock::Timeout only covers /var/lib/dpkg/lock*, but apt-get
-    update also needs /var/lib/apt/lists/lock which has no built-in
-    retry.  Poll with fuser until all lock files are free.
+
+def apt_get(cmd, lock_timeout=600, lock_interval=10):
+    """Run apt-get, retrying on lock errors.
+
+    A background apt (apt-daily, unattended-upgrades, cloud agents) can hold
+    the apt locks. DPkg::Lock::Timeout only covers the dpkg locks, and
+    apt-get update fails at once on /var/lib/apt/lists/lock. On a lock error,
+    keep retrying for lock_timeout seconds from the first one.
     """
-    lock_files = [
-        "/var/lib/apt/lists/lock",
-        "/var/lib/dpkg/lock",
-        "/var/lib/dpkg/lock-frontend",
-    ]
-    fuser_targets = " ".join(lock_files)
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        result = run(f"fuser {fuser_targets} 2>/dev/null", shell=True, capture_output=True)
-        if result.returncode != 0:
+    full_cmd = f"LC_ALL=C apt-get -o DPkg::Lock::Timeout=300 {cmd}"
+    lock_deadline = None
+    while True:
+        proc = Popen(full_cmd, shell=True, stdout=PIPE, stderr=STDOUT, encoding="utf-8", errors="replace")
+        output = []
+        for line in proc.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+            output.append(line)
+        returncode = proc.wait()
+        if returncode == 0:
             return
-        holding = result.stdout.decode().strip()
-        print(f"Waiting for apt lock to be released (held by pid {holding})...")
-        time.sleep(interval)
-    raise RuntimeError(f"Timed out after {timeout}s waiting for apt locks")
-
-
-def apt_get(cmd, **kwargs):
-    """Run apt-get, waiting for locks first and retrying on lock failure."""
-    _wait_for_apt_lock()
-    return run(f"apt-get -o DPkg::Lock::Timeout=300 {cmd}", shell=True, check=True, **kwargs)
+        if APT_LOCK_ERROR.search("".join(output)):
+            if lock_deadline is None:
+                lock_deadline = time.monotonic() + lock_timeout
+            if time.monotonic() < lock_deadline:
+                print(f"apt-get {cmd.split()[0]} could not get an apt lock, retrying in {lock_interval}s")
+                time.sleep(lock_interval)
+                continue
+        raise CalledProcessError(returncode, full_cmd)
 
 
 def arch():
@@ -309,6 +315,12 @@ if __name__ == "__main__":
         print("Error: need to specify --localdeb or --repo/--repo-for-install")
         sys.exit(1)
 
+    run("systemctl stop apt-daily.timer apt-daily-upgrade.timer", shell=True, check=False)
+    run(
+        "timeout 600 systemd-run --property='After=apt-daily.service apt-daily-upgrade.service' --wait /bin/true",
+        shell=True,
+        check=False,
+    )
     apt_get("update -y")
     apt_get("install -y gnupg2")
     # apt on Ubuntu 26.04 rejects the keybox-format keyring that gpg ≥ 2.1 produces by default.
