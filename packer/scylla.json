@@ -244,6 +244,7 @@
     {
       "inline": [
         "cloudinit_status=0; sudo /usr/bin/cloud-init status --wait || cloudinit_status=$?; if [ \"$cloudinit_status\" -eq 1 ]; then echo 'cloud-init failed (exit 1)' >&2; exit 1; elif [ \"$cloudinit_status\" -eq 2 ]; then echo 'WARNING: cloud-init finished with recoverable errors (exit 2); continuing'; fi",
+        "dns_ok=0; for i in $(seq 15); do if timeout 10 getent hosts archive.ubuntu.com >/dev/null; then dns_ok=1; break; fi; echo \"WARNING: DNS lookup failed (attempt $i/15), retrying in 10s\"; sleep 10; done; if [ \"$dns_ok\" -eq 0 ]; then echo 'No working DNS on the build instance after ~5 minutes; failing the build' >&2; exit 1; fi",
         "sudo /tmp/scylla_install_image --target-cloud {{build_name}} --scylla-version {{user `scylla_full_version`}} {{user `install_args`}}"
       ],
       "type": "shell"
