@@ -1100,6 +1100,8 @@ class AwsInstance(CloudInstance):
             "i7ie",
             "i8g",
             "i8ge",
+            "i9g",
+            "i9ge",
             "m8gd",
             "m9gd",
         ]
@@ -1173,6 +1175,8 @@ class AwsInstance(CloudInstance):
             "i7ie",
             "i8g",
             "i8ge",
+            "i9g",
+            "i9ge",
             "m8gd",
             "m9gd",
         ]:
