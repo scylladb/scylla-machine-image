@@ -16,7 +16,17 @@ with patch.dict(sys.modules, dict.fromkeys(("boto3", "botocore", "botocore.excep
 
 def test_precedence_cli_over_config_over_defaults(tmp_path):
     cfg = tmp_path / "cfg.yaml"
-    cfg.write_text(yaml.dump({"region": "eu-west-1", "parallel": 2, "username": "cfguser", "max_instances": 4}))
+    cfg.write_text(
+        yaml.dump(
+            {
+                "region": "eu-west-1",
+                "parallel": 2,
+                "username": "cfguser",
+                "max_instances": 4,
+                "billing_project": "cfgproj",
+            }
+        )
+    )
 
     args, _, _ = tool.parse_args(["--config", str(cfg), "--region", "us-west-2", "--parallel", "3", "--dry-run"])
 
@@ -25,6 +35,7 @@ def test_precedence_cli_over_config_over_defaults(tmp_path):
     assert args.dry_run is True
     assert args.username == "cfguser"  # config beats default
     assert args.max_instances == 4
+    assert args.billing_project == "cfgproj"
     assert args.aws_params_file == "../../common/aws_io_params.yaml"  # default
     assert args.config == str(cfg)
 
