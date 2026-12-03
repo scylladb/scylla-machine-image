@@ -1805,6 +1805,56 @@
     2.344
   ],
   [
+    "i9g.12xlarge",
+    "75 Gigabit",
+    75.0
+  ],
+  [
+    "i9g.16xlarge",
+    "100 Gigabit",
+    100.0
+  ],
+  [
+    "i9g.24xlarge",
+    "150 Gigabit",
+    150.0
+  ],
+  [
+    "i9g.2xlarge",
+    "Up to 25 Gigabit",
+    8.4
+  ],
+  [
+    "i9g.48xlarge",
+    "300 Gigabit",
+    300.0
+  ],
+  [
+    "i9g.4xlarge",
+    "Up to 25 Gigabit",
+    15.0
+  ],
+  [
+    "i9g.8xlarge",
+    "50 Gigabit",
+    50.0
+  ],
+  [
+    "i9g.large",
+    "Up to 25 Gigabit",
+    2.1
+  ],
+  [
+    "i9g.metal-48xl",
+    "300 Gigabit",
+    300.0
+  ],
+  [
+    "i9g.xlarge",
+    "Up to 25 Gigabit",
+    4.2
+  ],
+  [
     "im4gn.16xlarge",
     "100 Gigabit",
     100.0

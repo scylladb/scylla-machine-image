@@ -438,6 +438,56 @@ i8ge.metal-48xl:
   read_iops: 3237339
   write_bandwidth: 24525635584
   write_iops: 2478569
+i9g.large:
+  read_bandwidth: 1007952128
+  read_iops: 133405
+  write_bandwidth: 542377728
+  write_iops: 91709
+i9g.xlarge:
+  read_bandwidth: 2000037760
+  read_iops: 267092
+  write_bandwidth: 1084745472
+  write_iops: 183552
+i9g.2xlarge:
+  read_bandwidth: 4000024576
+  read_iops: 534190
+  write_bandwidth: 2169513728
+  write_iops: 367649
+i9g.4xlarge:
+  read_bandwidth: 7995897344
+  read_iops: 1131202
+  write_bandwidth: 4339527168
+  write_iops: 735094
+i9g.8xlarge:
+  read_bandwidth: 15984931840
+  read_iops: 2270953
+  write_bandwidth: 8688829440
+  write_iops: 1470161
+i9g.12xlarge:
+  read_bandwidth: 18433336320
+  read_iops: 1891558
+  write_bandwidth: 13477392384
+  write_iops: 2360594
+i9g.16xlarge:
+  read_bandwidth: 28765253632
+  read_iops: 3008570
+  write_bandwidth: 17416591360
+  write_iops: 3071472
+i9g.24xlarge:
+  read_bandwidth: 36631704576
+  read_iops: 3377653
+  write_bandwidth: 26126173184
+  write_iops: 3920372
+i9g.48xlarge:
+  read_bandwidth: 72327583744
+  read_iops: 4797566
+  write_bandwidth: 51725213696
+  write_iops: 5913716
+i9g.metal-48xl:
+  read_bandwidth: 68853456896
+  read_iops: 6987940
+  write_bandwidth: 51865063424
+  write_iops: 8057906
 im4gn.large:
   read_bandwidth: 250999744
   read_iops: 31261
