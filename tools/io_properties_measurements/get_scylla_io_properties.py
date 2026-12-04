@@ -847,41 +847,25 @@ def update_single_instance_params(instance_type, properties, params_file_path):
         return False
 
 
-class SetProvidedAction(argparse.Action):
-    """Custom action to track which arguments were provided"""
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        setattr(namespace, self.dest, values)
-        if not hasattr(namespace, "_provided_args"):
-            namespace._provided_args = set()
-        namespace._provided_args.add(self.dest)
-
-
-def main():
+def parse_args(argv=None):
+    """Parse arguments; precedence is command line > config file > parser defaults."""
     parser = argparse.ArgumentParser(description="Launch EC2 instance and get Scylla IO properties")
-    parser.add_argument("--ami", action=SetProvidedAction, help="AMI ID")
+    parser.add_argument("--ami", help="AMI ID")
     parser.add_argument(
         "--instance-type",
-        action=SetProvidedAction,
         help="Instance type (e.g., i8g.2xlarge) or family (e.g., i8g) - hyphens will be converted to dots",
     )
-    parser.add_argument(
-        "--key-name", action=SetProvidedAction, help="Name of existing EC2 key pair in your AWS account"
-    )
-    parser.add_argument("--key-path", action=SetProvidedAction, help="Path to private key file")
-    parser.add_argument(
-        "--security-group", action=SetProvidedAction, help="Security group name or ID that allows SSH access (port 22)"
-    )
+    parser.add_argument("--key-name", help="Name of existing EC2 key pair in your AWS account")
+    parser.add_argument("--key-path", help="Path to private key file")
+    parser.add_argument("--security-group", help="Security group name or ID that allows SSH access (port 22)")
     parser.add_argument(
         "--subnet-id",
-        action=SetProvidedAction,
         help="Subnet ID (optional, auto-detected from security group VPC if not specified)",
     )
     parser.add_argument("--username", default="scyllaadm", help="SSH username (default: scyllaadm for ScyllaDB)")
     parser.add_argument("--dry-run", action="store_true", help="Show what would be done without launching instances")
     parser.add_argument(
         "--max-instances",
-        action=SetProvidedAction,
         type=int,
         help="Maximum number of instances to process for a family (default: no limit)",
     )
@@ -898,7 +882,6 @@ def main():
     )
     parser.add_argument(
         "--aws-params-file",
-        action=SetProvidedAction,
         default="../../common/aws_io_params.yaml",
         help="Path to aws_io_params.yaml file (default: ../../common/aws_io_params.yaml)",
     )
@@ -908,48 +891,30 @@ def main():
         help="Force re-running scylla_io_setup by removing existing io_properties.yaml file",
     )
 
-    args = parser.parse_args()
-
-    # Load configuration
+    defaults = vars(parser.parse_args([]))
+    args = parser.parse_args(argv)
     config = load_config(args.config)
 
-    # Override config with command line arguments (only for provided arguments)
-    provided_args = getattr(args, "_provided_args", set())
+    # Re-parse with every default suppressed: only options given on the command line remain
+    for action in parser._actions:
+        action.default = argparse.SUPPRESS
+    cli = vars(parser.parse_args(argv))
+    # --update-aws-params rewrites aws_io_params.yaml: honour it only from the command line, never save it
+    for key in ("config", "update_aws_params"):
+        cli.pop(key, None)
+    config.update(cli)
 
-    for key, value in vars(args).items():
-        if key in ["config", "save_config", "_provided_args"]:
-            continue
-        # Only override config if argument was provided on command line
-        if key in provided_args:
-            config[key] = value
+    merged = {
+        **defaults,
+        **{k: v for k, v in config.items() if k in defaults},
+        "config": args.config,
+        "update_aws_params": args.update_aws_params,
+    }
+    return argparse.Namespace(**merged), config, parser
 
-    # Handle boolean flags separately - only override config if they were set to True on command line
-    # This allows config file values to be respected when flags are not explicitly provided
-    if args.dry_run:
-        config["dry_run"] = True
-    if args.save_config:
-        config["save_config"] = True
-    if args.override:
-        config["override"] = True
 
-    # Set defaults from config or command line
-    args.ami = config.get("ami")
-    args.instance_type = config.get("instance_type")
-    args.key_name = config.get("key_name")
-    args.key_path = config.get("key_path")
-    args.security_group = config.get("security_group")
-    args.subnet_id = config.get("subnet_id")
-    args.username = config.get("username", "scyllaadm")
-    args.region = config.get("region", "us-east-1")
-    args.parallel = config.get("parallel", 1)
-
-    # Handle boolean flags - use config values if command line flags were not set
-    if not args.dry_run:
-        args.dry_run = config.get("dry_run", False)
-    if not args.save_config:
-        args.save_config = config.get("save_config", False)
-    if not args.override:
-        args.override = config.get("override", False)
+def main():
+    args, config, parser = parse_args()
 
     # Safety check: prevent using the same file for config and IO parameters
     if args.save_config and args.update_aws_params:
@@ -1001,6 +966,7 @@ def main():
             "max_instances": args.max_instances,
             "dry_run": args.dry_run,
             "override": args.override,
+            "aws_params_file": args.aws_params_file,
         }
         save_config(current_config, args.config)
 
