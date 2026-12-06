@@ -626,16 +626,6 @@ def update_azure_params_yaml(all_properties, params_file_path):
     return update_count
 
 
-class SetProvidedAction(argparse.Action):
-    """Custom action to track which arguments were provided"""
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        setattr(namespace, self.dest, values)
-        if not hasattr(namespace, "_provided_args"):
-            namespace._provided_args = set()
-        namespace._provided_args.add(self.dest)
-
-
 # Global variable to track created resource groups for cleanup
 CREATED_RESOURCE_GROUPS = set()
 RG_LOCK = threading.Lock()
@@ -741,21 +731,16 @@ def cleanup_orphaned_resources(subscription_id, prefix="io-test-rg-"):
         print(f"Error during cleanup: {e}")
 
 
-def main():
+def parse_args(argv=None):
+    """Parse arguments; precedence is command line > config file > parser defaults."""
     parser = argparse.ArgumentParser(description="Launch Azure VM and get Scylla IO properties")
     # Azure-specific arguments
-    parser.add_argument("--subscription-id", action=SetProvidedAction, help="Azure Subscription ID")
-    parser.add_argument("--location", action=SetProvidedAction, help="Azure location (e.g., eastus)")
-    parser.add_argument("--image-id", action=SetProvidedAction, help="Azure Image ID or URN")
-    parser.add_argument(
-        "--vm-size", action=SetProvidedAction, help="VM size (e.g., Standard_L8s_v2) or family (e.g., Standard_L_v2)"
-    )
-    parser.add_argument(
-        "--private-key-path", action=SetProvidedAction, help="Path to private SSH key file for connection"
-    )
-    parser.add_argument(
-        "--ssh-public-key-path", action=SetProvidedAction, help="Path to public SSH key file for VM creation"
-    )
+    parser.add_argument("--subscription-id", help="Azure Subscription ID")
+    parser.add_argument("--location", help="Azure location (e.g., eastus)")
+    parser.add_argument("--image-id", help="Azure Image ID or URN")
+    parser.add_argument("--vm-size", help="VM size (e.g., Standard_L8s_v2) or family (e.g., Standard_L_v2)")
+    parser.add_argument("--private-key-path", help="Path to private SSH key file for connection")
+    parser.add_argument("--ssh-public-key-path", help="Path to public SSH key file for VM creation")
 
     # Common arguments
     parser.add_argument("--username", default="scyllaadm", help="SSH username (default: scyllaadm)")
@@ -771,32 +756,26 @@ def main():
     parser.add_argument("--override", action="store_true", help="Force re-running scylla_io_setup")
     parser.add_argument("--cleanup-orphaned", action="store_true", help="Delete all orphaned resource groups and exit")
 
-    args = parser.parse_args()
-
+    defaults = vars(parser.parse_args([]))
+    args = parser.parse_args(argv)
     config = load_config(args.config)
-    provided_args = getattr(args, "_provided_args", set())
 
-    for key, value in vars(args).items():
-        if key in provided_args:
-            config[key] = value
+    # Re-parse with every default suppressed: only options given on the command line remain
+    for action in parser._actions:
+        action.default = argparse.SUPPRESS
+    cli = vars(parser.parse_args(argv))
+    # One-shot actions: honour them only from the command line, never save them
+    cli_only = {k: getattr(args, k) for k in ("config", "update_azure_params", "cleanup_orphaned")}
+    for key in cli_only:
+        cli.pop(key, None)
+    config.update(cli)
 
-    # Set defaults from config or command line
-    for key in [
-        "subscription_id",
-        "location",
-        "image_id",
-        "vm_size",
-        "private_key_path",
-        "ssh_public_key_path",
-        "username",
-        "parallel",
-        "max_vms",
-        "dry_run",
-        "override",
-        "azure_params_file",
-        "update_azure_params",
-    ]:
-        setattr(args, key, config.get(key, getattr(args, key)))
+    merged = {**defaults, **{k: v for k, v in config.items() if k in defaults}, **cli_only}
+    return argparse.Namespace(**merged), config, parser
+
+
+def main():
+    args, config, parser = parse_args()
 
     if args.save_config:
         save_config(config, args.config)

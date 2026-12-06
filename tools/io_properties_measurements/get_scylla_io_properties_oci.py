@@ -919,42 +919,28 @@ def show_progress(current, total, shape=""):
         print()  # New line at completion
 
 
-class SetProvidedAction(argparse.Action):
-    """Custom action to track which arguments were provided"""
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        setattr(namespace, self.dest, values)
-        if not hasattr(namespace, "_provided_args"):
-            namespace._provided_args = set()
-        namespace._provided_args.add(self.dest)
-
-
-def main():
+def parse_args(argv=None):
+    """Parse arguments; precedence is command line > config file > parser defaults."""
     parser = argparse.ArgumentParser(description="Launch OCI instance and get Scylla IO properties")
-    parser.add_argument("--image-id", action=SetProvidedAction, help="Image OCID")
+    parser.add_argument("--image-id", help="Image OCID")
     parser.add_argument(
         "--shape",
-        action=SetProvidedAction,
         help="Instance shape (e.g., VM.Standard.E4.Flex, BM.Standard.E5.192) or family prefix (e.g., VM.Standard.E4)",
     )
-    parser.add_argument("--compartment-id", action=SetProvidedAction, help="Compartment OCID")
-    parser.add_argument("--subnet-id", action=SetProvidedAction, help="Subnet OCID")
-    parser.add_argument(
-        "--availability-domain", action=SetProvidedAction, help="Availability domain (e.g., ewbj:US-ASHBURN-AD-1)"
-    )
-    parser.add_argument("--ssh-public-key", action=SetProvidedAction, help="Path to SSH public key file")
-    parser.add_argument("--ssh-private-key", action=SetProvidedAction, help="Path to SSH private key file")
+    parser.add_argument("--compartment-id", help="Compartment OCID")
+    parser.add_argument("--subnet-id", help="Subnet OCID")
+    parser.add_argument("--availability-domain", help="Availability domain (e.g., ewbj:US-ASHBURN-AD-1)")
+    parser.add_argument("--ssh-public-key", help="Path to SSH public key file")
+    parser.add_argument("--ssh-private-key", help="Path to SSH private key file")
     parser.add_argument("--username", default="scyllaadm", help="SSH username (default: scyllaadm for ScyllaDB)")
     parser.add_argument(
         "--ocpus",
-        action=SetProvidedAction,
         help='Number of OCPUs for Flex shapes. Can be a single value or comma-separated list (e.g., "2,4,8,16"). '
         "If not specified for Flex shapes, will query available options and test all power-of-2 configurations.",
     )
     parser.add_argument(
         "--memory-gb",
         type=int,
-        action=SetProvidedAction,
         help="Memory in GB for Flex shapes (optional, defaults to default per OCPU for the shape)",
     )
     parser.add_argument("--oci-config", help="Path to OCI config file (default: ~/.oci/config)")
@@ -979,7 +965,6 @@ def main():
     )
     parser.add_argument(
         "--oci-params-file",
-        action=SetProvidedAction,
         default="../../common/oci_io_params.yaml",
         help="Path to oci_io_params.yaml file (default: ../../common/oci_io_params.yaml)",
     )
@@ -989,47 +974,28 @@ def main():
         help="Force re-running scylla_io_setup by removing existing io_properties.yaml file",
     )
 
-    args = parser.parse_args()
-
-    # Load configuration
+    defaults = vars(parser.parse_args([]))
+    args = parser.parse_args(argv)
     config = load_config(args.config)
 
-    # Override config with command line arguments (only for provided arguments)
-    provided_args = getattr(args, "_provided_args", set())
+    # Re-parse with every default suppressed: only options given on the command line remain
+    for action in parser._actions:
+        action.default = argparse.SUPPRESS
+    cli = vars(parser.parse_args(argv))
+    # One-shot actions and the OCI auth settings: honour them only from the command line, never save them
+    cli_only = {
+        k: getattr(args, k) for k in ("config", "update_oci_params", "list_shapes", "oci_config", "oci_profile")
+    }
+    for key in cli_only:
+        cli.pop(key, None)
+    config.update(cli)
 
-    for key, value in vars(args).items():
-        if key in ["config", "save_config", "_provided_args", "oci_config", "oci_profile"]:
-            continue
-        # Only override config if argument was provided on command line
-        if key in provided_args:
-            config[key] = value
+    merged = {**defaults, **{k: v for k, v in config.items() if k in defaults}, **cli_only}
+    return argparse.Namespace(**merged), config, parser
 
-    # Handle boolean flags separately
-    if args.dry_run:
-        config["dry_run"] = True
-    if args.save_config:
-        config["save_config"] = True
-    if args.override:
-        config["override"] = True
 
-    # Set defaults from config or command line
-    args.image_id = config.get("image_id")
-    args.shape = config.get("shape")
-    args.compartment_id = config.get("compartment_id")
-    args.subnet_id = config.get("subnet_id")
-    args.availability_domain = config.get("availability_domain")
-    args.ssh_public_key = config.get("ssh_public_key")
-    args.ssh_private_key = config.get("ssh_private_key")
-    args.username = config.get("username", "scyllaadm")
-    args.parallel = config.get("parallel", 1)
-
-    # Handle boolean flags
-    if not args.dry_run:
-        args.dry_run = config.get("dry_run", False)
-    if not args.save_config:
-        args.save_config = config.get("save_config", False)
-    if not args.override:
-        args.override = config.get("override", False)
+def main():
+    args, config, parser = parse_args()
 
     # Handle --list-shapes option early (only requires compartment-id and availability-domain)
     if args.list_shapes:
@@ -1131,6 +1097,7 @@ def main():
             "memory_gb": args.memory_gb,
             "dry_run": args.dry_run,
             "override": args.override,
+            "oci_params_file": args.oci_params_file,
         }
         save_config(current_config, args.config)
 
