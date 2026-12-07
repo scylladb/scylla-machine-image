@@ -531,11 +531,14 @@ WantedBy=multi-user.target
         os.remove("/var/lib/scylla-housekeeping/housekeeping.uuid")
     os.remove("/var/cache/debconf/config.dat")
 
+    # kho=off: Ubuntu's 7.0 kernels enable Kexec HandOver by default, and its
+    # scratch memory takes from the memory Scylla leaves to the kernel, which
+    # can end in OOM kills (SCYLLADB-6105).
     with open("/etc/default/grub.d/50-cloudimg-settings.cfg") as f:
         grub = f.read()
     grub = re.sub(
         rf'^{grub_variable}="(.+)"$',
-        rf'{grub_variable}="\1 net.ifnames=0 clocksource=tsc tsc=reliable intel_idle.max_cstate=1 processor.max_cstate=1 {kernel_opt}"',
+        rf'{grub_variable}="\1 net.ifnames=0 clocksource=tsc tsc=reliable intel_idle.max_cstate=1 processor.max_cstate=1 kho=off {kernel_opt}"',
         grub,
         flags=re.MULTILINE,
     )
