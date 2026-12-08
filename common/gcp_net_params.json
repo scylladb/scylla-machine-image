@@ -561,13 +561,13 @@
   ],
   [
     "z3-highmem-14-standardlssd",
-    100.0,
-    200.0
+    23.0,
+    null
   ],
   [
     "z3-highmem-16-highlssd",
-    100.0,
-    200.0
+    23.0,
+    null
   ],
   [
     "z3-highmem-176-standardlssd",
@@ -581,88 +581,43 @@
   ],
   [
     "z3-highmem-22-highlssd",
-    100.0,
-    200.0
+    23.0,
+    null
   ],
   [
     "z3-highmem-22-standardlssd",
-    100.0,
-    200.0
+    23.0,
+    null
   ],
   [
     "z3-highmem-32-highlssd",
-    100.0,
-    200.0
+    32.0,
+    null
   ],
   [
     "z3-highmem-44-highlssd",
-    100.0,
-    200.0
+    32.0,
+    50.0
   ],
   [
     "z3-highmem-44-standardlssd",
-    100.0,
-    200.0
+    32.0,
+    50.0
   ],
   [
     "z3-highmem-8-highlssd",
-    100.0,
-    200.0
+    23.0,
+    null
   ],
   [
     "z3-highmem-88-highlssd",
-    100.0,
-    200.0
+    62.0,
+    100.0
   ],
   [
     "z3-highmem-88-standardlssd",
-    100.0,
-    200.0
-  ],
-  [
-    "z3-standard-14-highlssd",
-    100.0,
-    200.0
-  ],
-  [
-    "z3-standard-16-highlssd",
-    100.0,
-    200.0
-  ],
-  [
-    "z3-standard-176-standardlssd",
-    100.0,
-    200.0
-  ],
-  [
-    "z3-standard-192-highlssd-metal",
-    100.0,
-    200.0
-  ],
-  [
-    "z3-standard-22-standardlssd",
-    100.0,
-    200.0
-  ],
-  [
-    "z3-standard-32-highlssd",
-    100.0,
-    200.0
-  ],
-  [
-    "z3-standard-44-standardlssd",
-    100.0,
-    200.0
-  ],
-  [
-    "z3-standard-8-highlssd",
-    100.0,
-    200.0
-  ],
-  [
-    "z3-standard-88-standardlssd",
-    100.0,
-    200.0
+    62.0,
+    100.0
   ],
   [
     "z4d-highmem-16-highlssd",
