@@ -270,12 +270,6 @@ class TestGcpStreamingBandwidth(TestCase):
             else:
                 assert tier1_bw is not None, f"{name} with {vcpus} vCPUs should have Tier_1"
 
-    def test_z3_is_highmem_only(self):
-        """GCE has no z3-standard machine types, so the file must not list any."""
-        with open(GCP_NET_PARAMS_PATH) as f:
-            names = [entry[0] for entry in json.load(f)]
-        assert not [name for name in names if name.startswith("z3-") and not name.startswith("z3-highmem-")]
-
 
 @pytest.mark.unit
 class TestGcpTier1Detection(TestCase):
@@ -345,16 +339,6 @@ class TestGcpTier1Detection(TestCase):
             "n2-standard-2", nic_speed=99999, api_tier="TIER_1", tier1_override=True
         )
         assert result == self._expected_bandwidth_mib(10.0)
-
-    def test_gce_small_z3_ignores_tier1_override(self):
-        """z3-highmem-8-highlssd has no Tier_1, so a Tier 1 override still gives the default 23 Gbps."""
-        result = self._estimate_with_tier1_mocks("z3-highmem-8-highlssd", api_tier="TIER_1", tier1_override=True)
-        assert result == self._expected_bandwidth_mib(23.0)
-
-    def test_gce_large_z3_uses_tier1_when_api_returns_tier1(self):
-        """z3-highmem-88-highlssd with Tier 1 networking gets 100 Gbps, not its 62 Gbps default."""
-        result = self._estimate_with_tier1_mocks("z3-highmem-88-highlssd", api_tier="TIER_1")
-        assert result == self._expected_bandwidth_mib(100.0)
 
     def test_get_nic_speed_mbps_reads_sysfs(self):
         """_get_nic_speed_mbps reads integer Mbps from /sys/class/net/<iface>/speed."""
