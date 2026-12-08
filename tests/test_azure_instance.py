@@ -819,3 +819,17 @@ class TestAzureIoSetup(TestCase, AzureMetadata):
 
         with pytest.raises(UnsupportedInstanceClassError):
             io_setup.generate()
+
+
+AZURE_V5_SIZES = [f"Standard_L{n}as_v5" for n in (2, 4, 8, 16, 32, 48, 64, 80, 96, 128)] + ["Standard_L160ias_v5"]
+AZURE_V5_SIZES += [f"Standard_L{n}aos_v5" for n in (2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128)]
+AZURE_V5_SIZES += ["Standard_L160iaos_v5"]
+
+
+@pytest.mark.parametrize(
+    ("instance_type", "supported"), [(size, True) for size in AZURE_V5_SIZES] + [("Standard_D8ads_v6", False)]
+)
+def test_is_supported_instance_class_v5(instance_type, supported):
+    with httpretty.enabled(allow_net_connect=False):
+        AzureMetadata().httpretty_azure_metadata(instance_type=instance_type)
+        assert bool(AzureInstance().is_supported_instance_class()) is supported

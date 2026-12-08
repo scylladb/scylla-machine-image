@@ -101,7 +101,7 @@ The lists leave out HDD types and accelerator types.
 |---|---|---|---|
 | AWS | i2 (previous generation, no NVMe) | i3, i3en, c5d, m5d, m5ad, r5d, z1d, c6gd, m6gd, r6gd, x2gd, im4gn, is4gen, i4i, i4g, i7i, i7ie, i8g, i8ge, r8gd, m8gd, m9gd | c6id, m6id, r6id, m6idn, r6idn, x2idn, x2iedn, c7gd, m7gd, c8gd, c8id, m8id, r8id, m8idn, r8idn, m8idb, r8idb, c9gd, r9gd |
 | GCP | n1, m1-megamem-96 (older than 2nd generation) | n2, n2d, c2, z3, c4, c4a, c4d | c3, c3d, c4n and h4d (`-lssd` types), z4d, z4m |
-| Azure | Lsv2 (End of Life) | Lsv3, Lasv3, Lsv4, Lasv4, Laosv4, Dpdsv6 | Lasv5, Laosv5, Dadsv6, Ddsv7, Dadsv7, Eadsv6, Edsv7, Eadsv7, Epdsv6 |
+| Azure | Lsv2 (End of Life) | Lsv3, Lasv3, Lsv4, Lasv4, Laosv4, Lasv5, Laosv5, Dpdsv6 | Dadsv6, Ddsv7, Dadsv7, Eadsv6, Edsv7, Eadsv7, Epdsv6 |
 | OCI | VM.Standard and VM.Optimized3.Flex (block storage only), DenseIO1 and DenseIO2 (previous generation) | VM.DenseIO.E4.Flex, VM.DenseIO.E5.Flex, VM.DenseIO.E6.Ax.Flex, BM.DenseIO.E4.128, BM.DenseIO.E5.128, BM.DenseIO.E6.Ax.192, BM.Optimized3.36 | none |
 
 The Azure v5 sizes with 160 vCPUs have an `i` in the name: `L160ias_v5`, `L160iaos_v5`.

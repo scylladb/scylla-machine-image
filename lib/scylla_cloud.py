@@ -642,6 +642,8 @@ class AzureInstance(CloudInstance):
         r"L\d+s_v4",  # https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/lsv4-series
         r"L\d+as_v4",  # https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/lasv4-series
         r"L\d+aos_v4",  # https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/laosv4-series
+        r"L\d+i?as_v5",  # https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/lasv5-series
+        r"L\d+i?aos_v5",  # https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/laosv5-series
         # general purpose
         r"D\d+pds_v6",  # https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/dpdsv6-series
     ]
