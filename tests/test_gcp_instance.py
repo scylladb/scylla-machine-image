@@ -1111,6 +1111,18 @@ class TestGcpIoSetup(TestCase):
         for machine_type in machine_types:
             assert set(io_params[machine_type]) == {"read_iops", "read_bandwidth", "write_iops", "write_bandwidth"}
 
+    def test_every_z4m_machine_type_has_a_preset(self):
+        """Every z4m machine type, metal included, has a measured entry, so no z4m node runs iotune at boot."""
+        common = Path(__file__).parent.parent / "common"
+        with open(common / "gcp_io_params.yaml") as f:
+            io_params = yaml.safe_load(f)
+        with open(common / "gcp_net_params.json") as f:
+            machine_types = {entry[0] for entry in json.load(f) if entry[0].startswith("z4m-")}
+        assert "z4m-highmem-192-metal" in machine_types
+        assert {k for k in io_params if k.startswith("z4m-")} == machine_types
+        for machine_type in machine_types:
+            assert set(io_params[machine_type]) == {"read_iops", "read_bandwidth", "write_iops", "write_bandwidth"}
+
 
 # Load scylla_image_setup module (file without .py extension)
 _image_setup_path = Path(__file__).parent.parent / "common" / "scylla_image_setup"
