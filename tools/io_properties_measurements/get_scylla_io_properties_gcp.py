@@ -19,6 +19,8 @@ Usage:
     ... --image <x86 image> --arm-image <arm64 image> --family '^(c4|c4a|c4d)-highmem-.*-lssd$'
     # an image built before the family was supported doesn't run iotune at boot, --override runs it:
     ... --override --family '^z4d-'
+    # z4m names have no "lssd" suffix, every one bundles local SSD:
+    ... --override --family '^z4m-highmem-(16|32|48)$'
 """
 
 import argparse
@@ -40,8 +42,6 @@ GCP_PARAMS_PATH = Path(__file__).parent.parent.parent / "common" / "gcp_io_param
 RETRY_IN_NEXT_ZONE = ("stockout", "ZONE_RESOURCE_POOL_EXHAUSTED", "Quota", "does not exist in zone")
 # same as SCT's _ARM_INSTANCE_TYPE_PATTERNS for gce
 ARM_MACHINE_TYPE = re.compile(r"^(t2a|c4a|n4a|x4a)-")
-# machine types with local SSD bundled: -lssd (c4, z3, z4d, ...)
-BUNDLED_LOCAL_SSD = re.compile(r"lssd")
 # GCE's answer when a machine type doesn't take the maintenance policy asked for (z4d)
 VALID_MAINTENANCE_POLICY = re.compile(r"onHostMaintenance be one of the following valid types: \[(\w+)\]")
 SSH_OPTS = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "ConnectTimeout=30"]
@@ -234,15 +234,16 @@ def measure(machine_type, args):
 def update_gcp_params(results, path=GCP_PARAMS_PATH):
     """Add or replace flat `<machine-type>:` entries, keeping the rest of the file (and its comments) as is.
 
-    Only for machine types with bundled local SSD (-lssd: z3, z4d, c4, ...), measured by iotune. The others are
-    keyed by disk count (`measured_local_ssd`, `local_ssd_nvme`), and a flat entry would override that.
+    Only for machine types GCE bundles local SSD with (c4 -lssd, z3, z4d, z4m, ...), measured by iotune. The
+    others are keyed by disk count (`measured_local_ssd`, `local_ssd_nvme`), and a flat entry would override that.
+    Bundled means GCE's `bundledLocalSsds`, not the name: z4m names have no "lssd" suffix.
     """
     text = path.read_text()
     marker = "# Local SSD (NVMe) performance limits"
     for r in results:
         if "error" in r:
             continue
-        if not BUNDLED_LOCAL_SSD.search(r["machine_type"]):
+        if not r.get("bundled_local_ssds"):
             print(f"{r['machine_type']}: not written, no bundled local SSD, its presets are keyed by disk count")
             continue
         if r.get("iotune_ran") is not True:
