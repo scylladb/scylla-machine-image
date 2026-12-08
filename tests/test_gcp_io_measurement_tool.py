@@ -13,7 +13,7 @@ tool = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tool)
 
 MEASURED = {"read_iops": 1, "read_bandwidth": 2, "write_iops": 3, "write_bandwidth": 4}
-IOTUNE = {**MEASURED, "iotune_ran": True}
+IOTUNE = {**MEASURED, "iotune_ran": True, "bundled_local_ssds": 1}
 
 GCP_IO_PARAMS = """\
 z3-highmem-8-highlssd:
@@ -40,12 +40,14 @@ def test_update_gcp_params_adds_and_replaces_flat_entries(tmp_path):
         [
             {"machine_type": "c4-highmem-8-lssd", **IOTUNE},
             {"machine_type": "z3-highmem-8-highlssd", **IOTUNE},
+            # no "lssd" in the name, but GCE bundles local SSD with it
+            {"machine_type": "z4m-highmem-16", **IOTUNE},
             {"machine_type": "c4d-highmem-8-lssd", "error": "boom"},
             # numbers that came from a preset, or iotune unknown, are not measurements
-            {"machine_type": "c4d-highmem-16-lssd", **MEASURED, "iotune_ran": False},
-            {"machine_type": "c4d-highmem-32-lssd", **MEASURED, "iotune_ran": None},
+            {"machine_type": "c4d-highmem-16-lssd", **MEASURED, "iotune_ran": False, "bundled_local_ssds": 1},
+            {"machine_type": "c4d-highmem-32-lssd", **MEASURED, "iotune_ran": None, "bundled_local_ssds": 1},
             # keyed by disk count, a flat entry would override measured_local_ssd / local_ssd_nvme
-            {"machine_type": "n2-highmem-32", **IOTUNE},
+            {"machine_type": "n2-highmem-32", **IOTUNE, "bundled_local_ssds": 0},
         ],
         path=params,
     )
@@ -54,6 +56,7 @@ def test_update_gcp_params_adds_and_replaces_flat_entries(tmp_path):
     after = yaml.safe_load(text)
     assert after["c4-highmem-8-lssd"] == MEASURED
     assert after["z3-highmem-8-highlssd"] == MEASURED
+    assert after["z4m-highmem-16"] == MEASURED
     assert not {"c4d-highmem-8-lssd", "c4d-highmem-16-lssd", "c4d-highmem-32-lssd", "n2-highmem-32"} & after.keys()
     assert after["local_ssd_nvme"] == yaml.safe_load(GCP_IO_PARAMS)["local_ssd_nvme"]
     # new flat entries go above Google's table and keep its comment
