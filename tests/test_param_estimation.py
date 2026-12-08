@@ -145,6 +145,16 @@ class TestGcpStreamingBandwidth(TestCase):
         for instance_type in ("z4d-highmem-384-standardlssd", "z4d-highmem-384-standardlssd-metal"):
             assert self._estimate_gcp_bandwidth(instance_type) == self._expected_bandwidth_mib(200.0)
 
+    def test_z4m_highmem_16_bandwidth(self):
+        """z4m-highmem-16 has 32 Gbps default bandwidth and no Tier_1."""
+        result = self._estimate_gcp_bandwidth("z4m-highmem-16")
+        assert result == self._expected_bandwidth_mib(32.0)
+
+    def test_z4m_highmem_192_bandwidth_is_single_nic(self):
+        """z4m 192 vCPU sizes reach 400 Gbps only with 2 vNICs on separate physical NICs, the image boots with 1."""
+        for instance_type in ("z4m-highmem-192", "z4m-highmem-192-metal"):
+            assert self._estimate_gcp_bandwidth(instance_type) == self._expected_bandwidth_mib(200.0)
+
     def test_unknown_instance_returns_zero(self):
         """Unknown instance types should return 0 bandwidth."""
         result = self._estimate_gcp_bandwidth("unknown-instance-type")
@@ -241,6 +251,14 @@ class TestGcpStreamingBandwidth(TestCase):
         for instance_type in types:
             assert instance_type in entries
             assert entries[instance_type][2] is None
+
+    def test_z4m_has_no_tier1(self):
+        """z4m doesn't support Tier_1. The list of z4m types is checked against the presets in test_gcp_instance."""
+        with open(GCP_NET_PARAMS_PATH) as f:
+            z4m = [entry for entry in json.load(f) if entry[0].startswith("z4m-")]
+        assert z4m
+        for entry in z4m:
+            assert entry[2] is None, entry[0]
 
     def test_tier1_values_only_for_large_n2(self):
         """Tier_1 bandwidth should only be set for N2/N2D instances with >=48 vCPUs."""
