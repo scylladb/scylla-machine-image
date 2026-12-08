@@ -1,5 +1,6 @@
 import base64
 import importlib.util
+import json
 import logging
 import re
 import sys
@@ -833,3 +834,9 @@ def test_is_supported_instance_class_v5(instance_type, supported):
     with httpretty.enabled(allow_net_connect=False):
         AzureMetadata().httpretty_azure_metadata(instance_type=instance_type)
         assert bool(AzureInstance().is_supported_instance_class()) is supported
+
+
+def test_v5_net_params_coverage():
+    """Every Lasv5 and Laosv5 size has a streaming bandwidth entry."""
+    net_params = json.loads((Path(__file__).parent.parent / "common" / "azure_net_params.json").read_text())
+    assert [size for size in AZURE_V5_SIZES if size not in net_params] == []
