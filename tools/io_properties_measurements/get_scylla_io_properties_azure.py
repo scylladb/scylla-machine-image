@@ -81,9 +81,6 @@ def launch_vm(subscription_id, location, vm_size, image_id, username, ssh_public
 
     resource_group_name = f"io-test-rg-{vm_size.replace('_', '-')}-{run_id}"
 
-    # Register RG for cleanup
-    register_resource_group(resource_group_name)
-
     vnet_name = "scylla-io-vnet"
     subnet_name = "default"
     nsg_name = "scylla-io-nsg"
@@ -96,6 +93,8 @@ def launch_vm(subscription_id, location, vm_size, image_id, username, ssh_public
     if STOP_EVENT.is_set():
         raise Exception("Operation cancelled")
     resource_client.resource_groups.create_or_update(resource_group_name, {"location": location})
+    # Registered only once it exists: process_vm_parallel() and the SIGINT handler delete what is registered
+    register_resource_group(resource_group_name)
 
     print(f"[{vm_size}] Creating VNet '{vnet_name}' and subnet '{subnet_name}'...")
     if STOP_EVENT.is_set():
@@ -215,8 +214,6 @@ def launch_vm(subscription_id, location, vm_size, image_id, username, ssh_public
         },
     )
     vm_result = vm_poller.result()
-
-    register_resource_group(resource_group_name)  # Register the created resource group
 
     return {
         "vm": vm_result,
@@ -493,8 +490,9 @@ def process_vm_parallel(
         return vm_size, {"error": str(e)}
 
     finally:
-        if vm_info:
-            delete_resource_group(subscription_id, vm_info["resource_group"])
+        # launch_vm() registers the group right after creating it, so this also covers a launch that failed part-way
+        if resource_group_name in CREATED_RESOURCE_GROUPS:
+            delete_resource_group(subscription_id, resource_group_name)
 
 
 def load_config(config_file="config_azure.yaml"):
