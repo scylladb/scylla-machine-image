@@ -13,6 +13,8 @@ FAMILY_URLS = {
     "Lsv4-series": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/lsv4-series",
     "Lasv4-series": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/lasv4-series",
     "Laosv4-series": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/laosv4-series",
+    "Lasv5-series": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/lasv5-series",
+    "Laosv5-series": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/storage-optimized/laosv5-series",
 }
 
 

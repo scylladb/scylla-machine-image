@@ -213,5 +213,120 @@
         "Family": "Laosv4-series",
         "Network_Limit_Gbps": 50.0,
         "Source_Raw": "50000"
+    },
+    "Standard_L2as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 16.0,
+        "Source_Raw": "16000"
+    },
+    "Standard_L4as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 16.0,
+        "Source_Raw": "16000"
+    },
+    "Standard_L8as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 25.0,
+        "Source_Raw": "25000"
+    },
+    "Standard_L16as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 25.0,
+        "Source_Raw": "25000"
+    },
+    "Standard_L32as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 25.0,
+        "Source_Raw": "25000"
+    },
+    "Standard_L48as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 35.0,
+        "Source_Raw": "35000"
+    },
+    "Standard_L64as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 45.0,
+        "Source_Raw": "45000"
+    },
+    "Standard_L80as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 57.5,
+        "Source_Raw": "57500"
+    },
+    "Standard_L96as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 70.0,
+        "Source_Raw": "70000"
+    },
+    "Standard_L128as_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 75.0,
+        "Source_Raw": "75000"
+    },
+    "Standard_L160ias_v5": {
+        "Family": "Lasv5-series",
+        "Network_Limit_Gbps": 200.0,
+        "Source_Raw": "200000"
+    },
+    "Standard_L2aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 25.0,
+        "Source_Raw": "25000"
+    },
+    "Standard_L4aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 25.0,
+        "Source_Raw": "25000"
+    },
+    "Standard_L8aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 25.0,
+        "Source_Raw": "25000"
+    },
+    "Standard_L12aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 25.0,
+        "Source_Raw": "25000"
+    },
+    "Standard_L16aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 25.0,
+        "Source_Raw": "25000"
+    },
+    "Standard_L24aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 37.5,
+        "Source_Raw": "37500"
+    },
+    "Standard_L32aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 50.0,
+        "Source_Raw": "50000"
+    },
+    "Standard_L48aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 75.0,
+        "Source_Raw": "75000"
+    },
+    "Standard_L64aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 100.0,
+        "Source_Raw": "100000"
+    },
+    "Standard_L96aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 150.0,
+        "Source_Raw": "150000"
+    },
+    "Standard_L128aos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 150.0,
+        "Source_Raw": "150000"
+    },
+    "Standard_L160iaos_v5": {
+        "Family": "Laosv5-series",
+        "Network_Limit_Gbps": 200.0,
+        "Source_Raw": "200000"
     }
 }
