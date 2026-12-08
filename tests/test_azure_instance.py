@@ -840,3 +840,9 @@ def test_v5_net_params_coverage():
     """Every Lasv5 and Laosv5 size has a streaming bandwidth entry."""
     net_params = json.loads((Path(__file__).parent.parent / "common" / "azure_net_params.json").read_text())
     assert [size for size in AZURE_V5_SIZES if size not in net_params] == []
+
+
+def test_v5_io_params_coverage():
+    """Every Lasv5 and Laosv5 size has a measured preset, so none runs iotune at boot."""
+    io_params = yaml.safe_load((Path(__file__).parent.parent / "common" / "azure_io_params.yaml").read_text())
+    assert [size for size in AZURE_V5_SIZES if size not in io_params] == []
