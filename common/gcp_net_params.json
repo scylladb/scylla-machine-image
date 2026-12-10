@@ -693,5 +693,30 @@
     "z4d-highmem-96-standardlssd",
     100.0,
     null
+  ],
+  [
+    "z4m-highmem-16",
+    32.0,
+    null
+  ],
+  [
+    "z4m-highmem-192",
+    200.0,
+    null
+  ],
+  [
+    "z4m-highmem-192-metal",
+    200.0,
+    null
+  ],
+  [
+    "z4m-highmem-32",
+    67.0,
+    null
+  ],
+  [
+    "z4m-highmem-48",
+    100.0,
+    null
   ]
 ]

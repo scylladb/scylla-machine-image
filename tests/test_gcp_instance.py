@@ -425,6 +425,14 @@ class TestGcpInstance(TestCase, GcpMetadata):
                 ins = GcpInstance()
                 assert ins.is_supported_instance_class()
 
+    def test_is_supported_instance_class_z4m(self):
+        """z4m machine type names have no "lssd" suffix, but every one bundles Titanium SSD."""
+        for instance_type in ["z4m-highmem-16", "z4m-highmem-192-metal"]:
+            with self.subTest(instance_type=instance_type):
+                self.httpretty_gcp_metadata(instance_type=instance_type)
+                ins = GcpInstance()
+                assert ins.is_supported_instance_class()
+
     def test_is_recommended_instance_size_n2_standard_8(self):
         self.httpretty_gcp_metadata()
         ins = GcpInstance()
@@ -1038,7 +1046,7 @@ class TestGcpIoSetup(TestCase):
             mock_save.assert_called_once()
 
     def test_gcp_io_setup_titanium_ssd_runs_iotune(self):
-        """Titanium SSD families (c4, c4d, c4a, z3, z4d), Google's local SSD table must not be applied to them."""
+        """Titanium SSD families (c4, c4d, c4a, z3, z4d, z4m), Google's local SSD table must not be applied to them."""
         mock_yaml_content = yaml.dump(MOCK_GCP_IO_PARAMS)
 
         # none of these has an entry in MOCK_GCP_IO_PARAMS
@@ -1048,6 +1056,7 @@ class TestGcpIoSetup(TestCase):
             "c4a-highmem-72-lssd",
             "z3-highmem-88-highlssd",
             "z4d-highmem-96-highlssd",
+            "z4m-highmem-48",
         ]:
             with self.subTest(instance_type=instance_type):
                 mock_instance = MockGcpInstance(instance_type=instance_type, nvme_disk_count=16, cpu=96)
@@ -1099,6 +1108,18 @@ class TestGcpIoSetup(TestCase):
             machine_types = {entry[0] for entry in json.load(f) if entry[0].startswith("z4d-")}
         assert machine_types
         assert {k for k in io_params if k.startswith("z4d-")} == machine_types
+        for machine_type in machine_types:
+            assert set(io_params[machine_type]) == {"read_iops", "read_bandwidth", "write_iops", "write_bandwidth"}
+
+    def test_every_z4m_machine_type_has_a_preset(self):
+        """Every z4m machine type, metal included, has a measured entry, so no z4m node runs iotune at boot."""
+        common = Path(__file__).parent.parent / "common"
+        with open(common / "gcp_io_params.yaml") as f:
+            io_params = yaml.safe_load(f)
+        with open(common / "gcp_net_params.json") as f:
+            machine_types = {entry[0] for entry in json.load(f) if entry[0].startswith("z4m-")}
+        assert "z4m-highmem-192-metal" in machine_types
+        assert {k for k in io_params if k.startswith("z4m-")} == machine_types
         for machine_type in machine_types:
             assert set(io_params[machine_type]) == {"read_iops", "read_bandwidth", "write_iops", "write_bandwidth"}
 

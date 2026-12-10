@@ -461,6 +461,42 @@ z4d-highmem-384-standardlssd-metal:
   write_iops: 12269158
   write_bandwidth: 61064241152
 
+z4m-highmem-16:
+  read_iops: 1303068
+  read_bandwidth: 6623574016
+  write_iops: 1024555
+  write_bandwidth: 5043623424
+
+z4m-highmem-32:
+  read_iops: 2606253
+  read_bandwidth: 13244682240
+  write_iops: 2048792
+  write_bandwidth: 10087994368
+
+z4m-highmem-48:
+  read_iops: 3909137
+  read_bandwidth: 19870466048
+  write_iops: 3073466
+  write_bandwidth: 15137946624
+
+z4m-highmem-192:
+  read_iops: 15626862
+  read_bandwidth: 79195258880
+  write_iops: 12287163
+  write_bandwidth: 60783247360
+
+# IMPORTANT: z4m-highmem-192-metal is measured at about half of Google's read IOPS: iotune
+# reaches ~6.7M, not 15.6M. The cause is under investigation in SMI-362. z4m-highmem-192, with
+# the same 12 disks, matches Google's figures. These values are the median of four iotune runs
+# on two hosts (2026-12-08), within 1% of each other in IOPS. Don't raise them to Google's
+# figures: the I/O scheduler would queue more than the node completes. Measure again when
+# SMI-362 finds the cause.
+z4m-highmem-192-metal:
+  read_iops: 6683212
+  read_bandwidth: 51849967616
+  write_iops: 6756297
+  write_bandwidth: 56292425728
+
 # Local SSD (NVMe) performance limits published by Google, keyed by the number of
 # local SSD disks attached to the instance. Used for machine types which do not
 # have their own entry above (n1, n2, n2d, c2, ...).
