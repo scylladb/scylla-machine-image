@@ -59,6 +59,7 @@ python get_scylla_io_properties.py --ami <AMI_ID> --instance-type <INSTANCE_TYPE
 - `--aws-params-file`: Path to aws_io_params.yaml file (default: ../../common/aws_io_params.yaml)
 - `--config`: Configuration file to load/save settings (default: config.yaml)
 - `--save-config`: Save current settings to config file
+- `--billing-project`: Value of the `billing_project` tag on launched instances (optional; can also be set in the config file)
 
 ## Configuration Files
 
@@ -200,6 +201,7 @@ This is useful when:
 
 - Make sure your security group allows SSH (port 22) inbound traffic
 - The instance will be terminated after retrieving the properties  
+- Launched instances are tagged `keep_action=terminate`, and `billing_project` when `--billing-project` (or the config value) is set, so account cleanup and billing policies can attribute them
 - If the file doesn't appear within the configured timeout, the script will fail
 - When processing instance families, instances are launched and terminated sequentially by default
 - Use `--dry-run` to preview which instance types would be processed without incurring charges
