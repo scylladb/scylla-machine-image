@@ -177,6 +177,8 @@ from its history.
 
 1. Add or change the entry in `common/<cloud>_io_params.yaml` and commit it. Values are
    whole-instance, see [`tools/io_properties_measurements`](tools/io_properties_measurements/README.md).
+   For how the PR presents the measurements, see
+   [Presenting new presets in a PR](tools/io_properties_measurements/README.md#presenting-new-presets-in-a-pr).
 2. Regenerate the history, from a full clone with the release branches of this repo and
    of the enterprise repo fetched (older releases' presets are part of it). The generator
    reads committed tables only, so the table change must be committed first:
