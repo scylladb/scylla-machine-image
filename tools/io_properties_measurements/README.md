@@ -225,3 +225,55 @@ uv run --no-project --with pyyaml python tools/io_properties_measurements/get_sc
 - `--update-gcp-params` writes flat `<machine-type>:` entries (whole-instance values) to `common/gcp_io_params.yaml`, only for machine types with bundled local SSD and only when iotune ran.
 - Zones are tried in order on a capacity or quota error. Families such as z4d have their own regional CPU and local SSD quotas (`CPUS_PER_VM_FAMILY`, `LOCAL_SSD_TOTAL_GB_PER_VM_FAMILY`), so keep `--parallel` within them, and run the largest sizes one at a time.
 - `--dry-run` lists the machine types without creating VMs. `--keep` keeps the VMs.
+
+## Presenting new presets in a PR
+
+A PR that adds instance types with measured presets follows this layout, so a reviewer
+can check every value against the vendor's spec. Examples:
+[#1132](https://github.com/scylladb/scylla-machine-image/pull/1132) (Azure Lasv5/Laosv5),
+[#1123](https://github.com/scylladb/scylla-machine-image/pull/1123) (AWS i9g/i9ge).
+
+````markdown
+Add <cloud> <families> (<CPU>, local NVMe) as supported instance families.
+
+- `lib/scylla_cloud.py`: <families> are supported classes (<pattern notes, ENA, ...>).
+- `common/<cloud>_net_params.json`: network parameters for all <N> sizes, from <source>.
+- `common/<cloud>_io_params.yaml`: an io_properties preset for every size, whole-instance values for the RAID0 of all local disks.
+- `common/<cloud>_io_params_history.yaml`: regenerated with `tools/gen_io_params_history.py`.
+- `tests/test_<cloud>_instance.py`: <what the tests check>.
+
+## Measurements
+
+Measured with `tools/io_properties_measurements/<script> --override` (`scylla_io_setup`) on GA on-demand instances in <region>, using <image/AMI and its date>. <Runs per size: which sizes got repeat runs and why; "midpoint of 2 runs" / "per-metric median of 3 runs".>
+
+Cells are **ours / <vendor> (deviation)**. <Vendor>'s figures are the <exact figure, e.g. "100% random read IOPS / Write IOPS", 4 KiB, aggregated over all volumes> of the [<spec page>](<url>). MB = 10^6 bytes. Cells 5% or more below <vendor> are in **bold**, cells 5% or more above it in green.
+
+### <family>
+
+| instance | disks | read IOPS | write IOPS | read MB/s | write MB/s |
+|---|---|--:|--:|--:|--:|
+| `<size>` | 2 x 1875 GB | $\color{green}{\textsf{1,131,202 / 1,066,666 (+6\\%)}}$ | **690,000 / 733,332 (-6%)** | 7,996 | 4,340 |
+
+Notes:
+- **<What matches>**: <which sizes are within how much>.
+- **<What falls short>**: <sizes, metrics, by how much, repeat runs>. Tracked in [<JIRA-KEY>](<url>). The presets keep what iotune measures, like every other entry, so a node gets the same values it would get by running iotune at boot.
+
+## Comparison with <other clouds>   <!-- optional -->
+
+<Measured presets only, no performance claims.>
+
+Fixes: <Jira URL>
+
+Backport: the table and the history go together to release branches.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+````
+
+Rules:
+- **GA only**: use measurements from GA on-demand instances. Never preview or NDA numbers, ours or the vendor's.
+- **Every size, every metric**: one table per family, one row per size, columns as above. Numbers are right-aligned, with thousands separators; MB = 10^6 bytes.
+- **Deviation**: `(ours - vendor) / vendor`, rounded to a whole percent, with a sign; zero is `0%`. Bold marks the problems: bold the whole cell (`**ours / vendor (-dev)**`) when ours is 5% or more below the vendor. A cell 5% or more above it is green, not bold: `$\color{green}{\textsf{ours / vendor (+dev\\%)}}$` (write `\\%`, a bare `%` starts a LaTeX comment). Never mark the instance name.
+- **Vendor figure**: link the official spec page and say exactly which figure is used (AWS: instance store "100% random read IOPS / Write IOPS", 4 KiB, aggregated; Azure: per-VM "max NVMe disk throughput"). Where the vendor publishes no figure for a column, show ours only and say so.
+- **Repeat runs**: say how many runs each size got, why a size was run again (e.g. first run 7% low, or 20% or more off the vendor), and which value is kept.
+- **Gaps**: a shortfall gets a Jira link. Presets still keep what iotune measured; don't "correct" them to the vendor figure.
+- **No claims**: nothing beyond the vendor-vs-iotune comparison: no performance or benchmark claims, and no customer or fleet numbers.
