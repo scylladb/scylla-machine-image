@@ -52,12 +52,24 @@ Standard_L2aos_v4:
     read_bandwidth: 1102184576
     write_iops: 71901
     write_bandwidth: 549928448
+Standard_L2aos_v5:
+  disks:
+  - read_iops: 215644
+    read_bandwidth: 1224986112
+    write_iops: 107821
+    write_bandwidth: 567403008
 Standard_L2as_v4:
   disks:
   - read_iops: 137524
     read_bandwidth: 750002048
     write_iops: 55001
     write_bandwidth: 375014912
+Standard_L2as_v5:
+  disks:
+  - read_iops: 150698
+    read_bandwidth: 754253504
+    write_iops: 75355
+    write_bandwidth: 376922880
 Standard_L2s_v4:
   disks:
   - read_iops: 137498
@@ -70,12 +82,24 @@ Standard_L4aos_v4:
     read_bandwidth: 2201909248
     write_iops: 143825
     write_bandwidth: 1100611072
+Standard_L4aos_v5:
+  disks:
+  - read_iops: 431426
+    read_bandwidth: 2449954816
+    write_iops: 215648
+    write_bandwidth: 1129920256
 Standard_L4as_v4:
   disks:
   - read_iops: 274932
     read_bandwidth: 1502213248
     write_iops: 110143
     write_bandwidth: 750941120
+Standard_L4as_v5:
+  disks:
+  - read_iops: 306018
+    read_bandwidth: 1530339968
+    write_iops: 153038
+    write_bandwidth: 764957376
 Standard_L4s_v4:
   disks:
   - read_iops: 274828
@@ -88,6 +112,12 @@ Standard_L8aos_v4:
     read_bandwidth: 4392082432
     write_iops: 287006
     write_bandwidth: 1985829120
+Standard_L8aos_v5:
+  disks:
+  - read_iops: 862827
+    read_bandwidth: 4911057920
+    write_iops: 431400
+    write_bandwidth: 2259879680
 Standard_L8as_v3:
   disks:
   - read_iops: 620172
@@ -100,6 +130,12 @@ Standard_L8as_v4:
     read_bandwidth: 2998234112
     write_iops: 219735
     write_bandwidth: 1499555072
+Standard_L8as_v5:
+  disks:
+  - read_iops: 611695
+    read_bandwidth: 3058557440
+    write_iops: 305975
+    write_bandwidth: 1529903488
 Standard_L8s_v3:
   disks:
   - read_iops: 894399
@@ -118,12 +154,24 @@ Standard_L12aos_v4:
     read_bandwidth: 6589214208
     write_iops: 431447
     write_bandwidth: 3301979904
+Standard_L12aos_v5:
+  disks:
+  - read_iops: 1294295
+    read_bandwidth: 7384257536
+    write_iops: 647134
+    write_bandwidth: 3404438016
 Standard_L16aos_v4:
   disks:
   - read_iops: 1439176
     read_bandwidth: 8797494272
     write_iops: 575315
     write_bandwidth: 4398589440
+Standard_L16aos_v5:
+  disks:
+  - read_iops: 1724971
+    read_bandwidth: 9830421504
+    write_iops: 862491
+    write_bandwidth: 4519698944
 Standard_L16as_v3:
   disks:
   - read_iops: 1233572
@@ -136,6 +184,12 @@ Standard_L16as_v4:
     read_bandwidth: 5973518336
     write_iops: 439540
     write_bandwidth: 3000305920
+Standard_L16as_v5:
+  disks:
+  - read_iops: 1195509
+    read_bandwidth: 5976988160
+    write_iops: 597771
+    write_bandwidth: 2988681984
 Standard_L16s_v3:
   disks:
   - read_iops: 1376027
@@ -148,6 +202,18 @@ Standard_L16s_v4:
     read_bandwidth: 5994220544
     write_iops: 439356
     write_bandwidth: 2996842496
+Standard_L24aos_v5:
+  disks:
+  - read_iops: 2587652
+    read_bandwidth: 14760142848
+    write_iops: 1294029
+    write_bandwidth: 6808425472
+Standard_L32aos_v5:
+  disks:
+  - read_iops: 3449170
+    read_bandwidth: 19660554240
+    write_iops: 1724505
+    write_bandwidth: 9038659584
 Standard_L32as_v3:
   disks:
   - read_iops: 2488360
@@ -160,6 +226,12 @@ Standard_L32as_v4:
     read_bandwidth: 11990258688
     write_iops: 879237
     write_bandwidth: 6001781760
+Standard_L32as_v5:
+  disks:
+  - read_iops: 2406205
+    read_bandwidth: 12027343872
+    write_iops: 1199813
+    write_bandwidth: 6018544640
 Standard_L32s_v3:
   disks:
   - read_iops: 3563899
@@ -172,6 +244,12 @@ Standard_L32s_v4:
     read_bandwidth: 11946768384
     write_iops: 874581
     write_bandwidth: 5993276928
+Standard_L48aos_v5:
+  disks:
+  - read_iops: 5172860
+    read_bandwidth: 29457715200
+    write_iops: 2586579
+    write_bandwidth: 13556904960
 Standard_L48as_v3:
   disks:
   - read_iops: 4840524
@@ -184,6 +262,12 @@ Standard_L48as_v4:
     read_bandwidth: 17924665344
     write_iops: 1319680
     write_bandwidth: 9004469248
+Standard_L48as_v5:
+  disks:
+  - read_iops: 3608220
+    read_bandwidth: 18057875456
+    write_iops: 1804255
+    write_bandwidth: 9033043968
 Standard_L48s_v3:
   disks:
   - read_iops: 5344012
@@ -196,6 +280,12 @@ Standard_L48s_v4:
     read_bandwidth: 17644552192
     write_iops: 1298941
     write_bandwidth: 8984570880
+Standard_L64aos_v5:
+  disks:
+  - read_iops: 6897682
+    read_bandwidth: 37435994112
+    write_iops: 3448721
+    write_bandwidth: 18138435584
 Standard_L64as_v3:
   disks:
   - read_iops: 7000165
@@ -208,6 +298,12 @@ Standard_L64as_v4:
     read_bandwidth: 23945021440
     write_iops: 1740036
     write_bandwidth: 10790373376
+Standard_L64as_v5:
+  disks:
+  - read_iops: 4802560
+    read_bandwidth: 24024946688
+    write_iops: 2402227
+    write_bandwidth: 12032596992
 Standard_L64s_v3:
   disks:
   - read_iops: 5506751
@@ -232,6 +328,12 @@ Standard_L80as_v4:
     read_bandwidth: 26868676608
     write_iops: 2192266
     write_bandwidth: 13712851968
+Standard_L80as_v5:
+  disks:
+  - read_iops: 6006080
+    read_bandwidth: 30009913344
+    write_iops: 3003530
+    write_bandwidth: 15042724864
 Standard_L80s_v3:
   disks:
   - read_iops: 6872371
@@ -244,15 +346,51 @@ Standard_L80s_v4:
     read_bandwidth: 27448158208
     write_iops: 2144735
     write_bandwidth: 11821709312
+Standard_L96aos_v5:
+  disks:
+  - read_iops: 9049218
+    read_bandwidth: 58822451200
+    write_iops: 5172266
+    write_bandwidth: 27099793408
 Standard_L96as_v4:
   disks:
   - read_iops: 6414682
     read_bandwidth: 35906560000
     write_iops: 2618186
     write_bandwidth: 17567614976
+Standard_L96as_v5:
+  disks:
+  - read_iops: 7163942
+    read_bandwidth: 35760476160
+    write_iops: 3578631
+    write_bandwidth: 18019502080
 Standard_L96s_v4:
   disks:
   - read_iops: 5659657
     read_bandwidth: 35697717248
     write_iops: 2637499
     write_bandwidth: 17943207936
+Standard_L128aos_v5:
+  disks:
+  - read_iops: 13792175
+    read_bandwidth: 76603301888
+    write_iops: 6897589
+    write_bandwidth: 36256796672
+Standard_L128as_v5:
+  disks:
+  - read_iops: 9557627
+    read_bandwidth: 47784787968
+    write_iops: 4782153
+    write_bandwidth: 24032536576
+Standard_L160iaos_v5:
+  disks:
+  - read_iops: 20686052
+    read_bandwidth: 117785001984
+    write_iops: 10343247
+    write_bandwidth: 54394753024
+Standard_L160ias_v5:
+  disks:
+  - read_iops: 9759097
+    read_bandwidth: 48562184192
+    write_iops: 4881786
+    write_bandwidth: 24498538496
