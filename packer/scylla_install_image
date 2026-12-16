@@ -443,8 +443,11 @@ if __name__ == "__main__":
     configure_chrony(args.target_cloud)
 
     # pre-install etckeeper so Siren doesn't need to at bootstrap; disable all of its
-    # automation (timer, service, daily cron) because Siren manages /etc changes itself.
+    # automation (timer, service, daily cron, apt hook) because Siren manages /etc changes itself.
     apt_get("install -y etckeeper")
+    # The apt hook runs git on /etc around every apt-get, and that git sometimes dies
+    # with SIGBUS (SMI-366). dpkg keeps a deleted conffile deleted on upgrade.
+    run("rm -f /etc/apt/apt.conf.d/05etckeeper", shell=True, check=True)
     run(
         "sed -i 's/^#AVOID_DAILY_AUTOCOMMITS=1/AVOID_DAILY_AUTOCOMMITS=1/' /etc/etckeeper/etckeeper.conf",
         shell=True,
