@@ -326,6 +326,18 @@ class TestAwsInstance(TestCase, AwsMetadata):
         assert ins.is_supported_instance_class()
         assert ins.get_en_interface_type() == "ena"
 
+    def test_is_supported_instance_class_i9g(self):
+        self.httpretty_aws_metadata(instance_type="i9g.metal-48xl")
+        ins = AwsInstance()
+        assert ins.is_supported_instance_class()
+        assert ins.get_en_interface_type() == "ena"
+
+    def test_is_supported_instance_class_i9ge(self):
+        self.httpretty_aws_metadata(instance_type="i9ge.metal-48xl")
+        ins = AwsInstance()
+        assert ins.is_supported_instance_class()
+        assert ins.get_en_interface_type() == "ena"
+
     def test_is_supported_instance_class_m9gd(self):
         self.httpretty_aws_metadata(instance_type="m9gd.metal-48xl")
         ins = AwsInstance()
@@ -832,6 +844,18 @@ class TestAwsM8gdM9gdParams(TestCase):
             assert io_params[metal] == io_params[virtualized]
 
 
+@pytest.mark.unit
+@pytest.mark.parametrize("family", ["i9g", "i9ge"])
+def test_every_size_has_io_and_net_params(family):
+    # No metal == virtualized check: 48xlarge and metal-48xl were measured apart and differ.
+    io_params = yaml.safe_load(TestAwsM8gdM9gdParams.io_params_path.read_text())
+    net_params = {info[0] for info in json.loads(TestAwsM8gdM9gdParams.net_params_path.read_text())}
+    for size in AWS_LOCAL_DISKS[family]:
+        instance_type = f"{family}.{size}"
+        assert instance_type in io_params, f"{instance_type} missing from aws_io_params.yaml"
+        assert instance_type in net_params, f"{instance_type} missing from aws_net_params.json"
+
+
 # Local NVMe disks per instance type as (count, size in GB), from `aws ec2 describe-instance-types`
 # (InstanceStorageInfo.Disks).
 # fmt: off
@@ -845,6 +869,8 @@ AWS_LOCAL_DISKS = {
     "i7ie": {"large": (1, 1250), "xlarge": (1, 2500), "2xlarge": (2, 2500), "3xlarge": (1, 7500), "6xlarge": (2, 7500), "12xlarge": (4, 7500), "18xlarge": (6, 7500), "24xlarge": (8, 7500), "48xlarge": (16, 7500), "metal-24xl": (8, 7500), "metal-48xl": (16, 7500)},
     "i8g": {"large": (1, 468), "xlarge": (1, 937), "2xlarge": (1, 1875), "4xlarge": (1, 3750), "8xlarge": (2, 3750), "12xlarge": (3, 3750), "16xlarge": (4, 3750), "24xlarge": (6, 3750), "48xlarge": (12, 3750), "metal-24xl": (6, 3750), "metal-48xl": (12, 3750)},
     "i8ge": {"large": (1, 1250), "xlarge": (1, 2500), "2xlarge": (2, 2500), "3xlarge": (1, 7500), "6xlarge": (2, 7500), "12xlarge": (4, 7500), "18xlarge": (6, 7500), "24xlarge": (8, 7500), "48xlarge": (16, 7500), "metal-24xl": (8, 7500), "metal-48xl": (16, 7500)},
+    "i9g": {"large": (1, 468), "xlarge": (1, 937), "2xlarge": (1, 1875), "4xlarge": (2, 1875), "8xlarge": (4, 1875), "12xlarge": (2, 5625), "16xlarge": (8, 1875), "24xlarge": (4, 5625), "48xlarge": (8, 5625), "metal-48xl": (8, 5625)},
+    "i9ge": {"large": (1, 1250), "xlarge": (1, 2500), "2xlarge": (2, 2500), "3xlarge": (1, 7500), "6xlarge": (2, 7500), "12xlarge": (4, 7500), "18xlarge": (6, 7500), "24xlarge": (8, 7500), "48xlarge": (8, 15000), "metal-48xl": (8, 15000)},
     "im4gn": {"large": (1, 937), "xlarge": (1, 1875), "2xlarge": (1, 3750), "4xlarge": (1, 7500), "8xlarge": (2, 7500), "16xlarge": (4, 7500)},
     "is4gen": {"medium": (1, 937), "large": (1, 1875), "xlarge": (1, 3750), "2xlarge": (1, 7500), "4xlarge": (2, 7500), "8xlarge": (4, 7500)},
     "m5ad": {"large": (1, 75), "xlarge": (1, 150), "2xlarge": (1, 300), "4xlarge": (2, 300), "8xlarge": (2, 600), "12xlarge": (2, 900), "16xlarge": (4, 600), "24xlarge": (4, 900)},
