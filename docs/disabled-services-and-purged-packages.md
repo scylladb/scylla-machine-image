@@ -63,6 +63,7 @@ started, even by dependencies.
 | `dailyaidecheck.timer` | Runs daily AIDE (Advanced Intrusion Detection Environment) integrity checks. Full filesystem scans cause significant I/O load that can impact Scylla's performance. |
 | `etckeeper.service` | Tracks `/etc` changes in git. The etckeeper package ships installed on the image, but its automation is disabled — its stock service would conflict with Siren's own `/etc` management. |
 | `etckeeper.timer` | Periodic trigger for `etckeeper.service`. Masked for the same reason as the service. |
+| etckeeper apt hook (`/etc/apt/apt.conf.d/05etckeeper`) | Deleted. It ran `git commit` on `/etc` before and after every `apt-get`, and that git process sometimes crashed with SIGBUS on Ubuntu 26.04 (SMI-366). |
 | `fwupd-refresh.timer` | Periodically checks for firmware updates. Cloud guests do not manage their own firmware; these checks are wasted network and CPU cycles. |
 | `man-db.timer` | Rebuilds the `mandb` cache (man page index). CPU-intensive indexing operation with no benefit on a production database server where man pages are rarely consulted. |
 | `scylla-manager-check-for-updates.timer` | Periodically checks for Scylla Manager updates. Outbound HTTP request to check for new versions; updates should be performed deliberately, not automatically. |
