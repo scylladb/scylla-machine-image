@@ -42,6 +42,12 @@
     "groupSlug": "security-updates"
   },
   "osvVulnerabilityAlerts": true,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "every weekend"
+    ]
+  },
   "github-actions": {
     "enabled": true
   }
